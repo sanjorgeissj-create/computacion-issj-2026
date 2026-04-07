@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Inicial — Computación 2026 | ISSJ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#f0f4fa;color:#1a1a2e;font-size:15px;line-height:1.6}
+.page{max-width:820px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.header{background:#fff;border-radius:12px;border:1px solid #dde3f0;padding:1.5rem 1.75rem;margin-bottom:1.25rem;border-left:5px solid #1a56db}
+.inst-tag{font-size:11px;font-weight:700;color:#1a56db;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.4rem}
+.main-title{font-size:24px;font-weight:700;color:#1a1a2e;margin-bottom:.3rem}
+.sub-title{font-size:14px;color:#6b7280}
+.timer-wrap{background:#fff;border:1px solid #dde3f0;border-radius:10px;padding:.875rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.t-label{font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.t-display{font-size:22px;font-weight:700;color:#1a1a2e;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.t-display.warn{color:#c0392b}
+.ptrack{flex:1;min-width:120px;height:7px;background:#e5e9f2;border-radius:4px;overflow:hidden}
+.pfill{height:100%;background:#1a56db;border-radius:4px;transition:width 1s linear}
+.pfill.warn{background:#c0392b}
+.intro-box{background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:1rem 1.25rem;font-size:13.5px;color:#3730a3;margin-bottom:1.25rem;line-height:1.65}
+.dot-row{display:flex;gap:8px;margin-bottom:1.25rem}
+.dot{height:7px;border-radius:4px;flex:1;background:#e5e9f2;transition:background .3s}
+.dot.done{background:#1a56db}
+.section{background:#fff;border:1px solid #dde3f0;border-radius:12px;margin-bottom:1.1rem;overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:.875rem;padding:1rem 1.25rem;cursor:pointer;user-select:none;transition:background .15s}
+.sec-head:hover{background:#f8faff}
+.sec-badge{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.b1{background:#dbeafe;color:#1e40af}
+.b2{background:#d1fae5;color:#065f46}
+.b3{background:#fef3c7;color:#92400e}
+.b4{background:#fce7f3;color:#9d174d}
+.sec-info{flex:1}
+.sec-title{font-size:15px;font-weight:600;color:#1a1a2e}
+.sec-sub{font-size:12px;color:#9ca3af;margin-top:2px}
+.chev{font-size:18px;color:#9ca3af;transition:transform .2s;margin-left:auto}
+.chev.open{transform:rotate(180deg)}
+.sec-body{border-top:1px solid #f0f2f8;padding:1.25rem;display:none}
+.sec-body.open{display:block}
+.q-item{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid #f0f2f8}
+.q-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.q-num{font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.q-text{font-size:14px;line-height:1.6;margin-bottom:.75rem;color:#1f2937}
+.q-opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:.6rem .875rem;border:1.5px solid #e5e9f2;border-radius:8px;cursor:pointer;font-size:13.5px;line-height:1.45;transition:all .15s;color:#374151}
+.opt:hover{border-color:#93c5fd;background:#f0f7ff}
+.opt.sel-u1{border-color:#1a56db;background:#eff6ff;color:#1e3a8a;font-weight:500}
+.opt.sel-u2{border-color:#059669;background:#f0fdf4;color:#064e3b;font-weight:500}
+.opt.sel-u3{border-color:#d97706;background:#fffbeb;color:#78350f;font-weight:500}
+.opt.sel-u4{border-color:#db2777;background:#fdf2f8;color:#831843;font-weight:500}
+.opt input{accent-color:#1a56db;flex-shrink:0;margin-top:3px;width:15px;height:15px}
+.open-q textarea{width:100%;padding:.75rem;font-size:13.5px;font-family:inherit;border:1.5px solid #e5e9f2;border-radius:8px;background:#fafbff;color:#1f2937;resize:vertical;min-height:85px;line-height:1.55;transition:border-color .15s}
+.open-q textarea:focus{outline:none;border-color:#1a56db;background:#fff}
+.scale-wrap{display:flex;flex-direction:column;gap:.5rem}
+.scale-btns{display:flex;gap:7px;flex-wrap:wrap}
+.sbtn{width:40px;height:40px;border:1.5px solid #e5e9f2;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#6b7280;transition:all .15s}
+.sbtn:hover{border-color:#93c5fd;background:#f0f7ff}
+.sbtn.active{background:#1a56db;color:#fff;border-color:#1a56db}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:#9ca3af}
+.hint{font-size:12px;color:#9ca3af;background:#f8faff;border-radius:8px;padding:.75rem 1rem;margin-bottom:1.25rem;border:1px solid #e5e9f2}
+.actions{display:flex;gap:.875rem;margin-top:1.5rem;flex-wrap:wrap}
+.btn-primary{padding:.7rem 1.5rem;background:#1a56db;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s;font-family:inherit}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.4;cursor:default}
+.btn-secondary{padding:.7rem 1.5rem;background:#fff;color:#374151;border:1.5px solid #d1d5db;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-secondary:hover{background:#f9fafb}
+
+/* Resultado */
+.result{display:none}
+.result.show{display:block}
+.res-header{background:#fff;border-radius:12px;border:1px solid #dde3f0;padding:1.5rem 1.75rem;margin-bottom:1.25rem;border-left:5px solid #059669}
+.res-title{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:.25rem}
+.res-sub{font-size:14px;color:#6b7280}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.875rem;margin-bottom:1.25rem}
+.scard{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.1rem 1.25rem}
+.scard-label{font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+.scard-u{font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:.4rem}
+.scard-pct{font-size:26px;font-weight:700;color:#1a1a2e;margin-bottom:.3rem}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px}
+.p-alto{background:#d1fae5;color:#065f46}
+.p-medio{background:#fef3c7;color:#92400e}
+.p-bajo{background:#fee2e2;color:#991b1b}
+.bar-section{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.bar-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:1rem}
+.brow{display:flex;align-items:center;gap:.875rem;margin-bottom:.75rem}
+.brow:last-child{margin-bottom:0}
+.brow-label{font-size:13px;color:#6b7280;min-width:190px}
+.btrack{flex:1;height:8px;background:#e5e9f2;border-radius:4px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;transition:width .7s ease}
+.bpct{font-size:12px;font-weight:600;color:#6b7280;min-width:36px;text-align:right}
+.report-wrap{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.report-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:.75rem}
+.report-box{background:#f8faff;border:1px solid #e5e9f2;border-radius:8px;padding:1.1rem;font-size:12.5px;font-family:'Courier New',monospace;white-space:pre-wrap;line-height:1.7;max-height:360px;overflow-y:auto;color:#374151}
+@media(max-width:600px){
+  .main-title{font-size:20px}
+  .score-grid{grid-template-columns:1fr 1fr}
+  .brow-label{min-width:130px;font-size:12px}
+  .timer-wrap{gap:.75rem}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="inst-tag">Instituto Superior San Jorge · TSA · Computación 2026</div>
+    <div class="main-title">Diagnóstico inicial — Autoevaluación de saberes previos</div>
+    <div class="sub-title">Unidades I a IV · Tiempo estimado: 90 minutos · Sin calificación numérica</div>
+  </div>
+
+  <div class="timer-wrap">
+    <div>
+      <div class="t-label">Tiempo transcurrido</div>
+      <div class="t-display" id="tdisp">00:00:00</div>
+    </div>
+    <div class="ptrack"><div class="pfill" id="pfill" style="width:0%"></div></div>
+    <div style="text-align:right">
+      <div class="t-label">Límite</div>
+      <div style="font-size:14px;font-weight:600;color:#374151">90 min</div>
+    </div>
+  </div>
+
+  <div class="intro-box">
+    Este instrumento es <strong>diagnóstico</strong>: no tiene calificación numérica ni afecta tu acreditación. Su propósito es que identifiques tu punto de partida y que el/la docente ajuste la propuesta didáctica a las necesidades reales del grupo. Respondé con sinceridad. Al finalizar, el sistema generará un <strong>informe personalizado</strong> que deberás copiar y pegar en la tarea de entrega del Aula Virtual.
+  </div>
+
+  <div class="dot-row">
+    <div class="dot" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+    <div class="dot" id="dot3"></div>
+    <div class="dot" id="dot4"></div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div id="formArea">
+
+    <!-- U1 -->
+    <div class="section">
+      <div class="sec-head" onclick="tog('b1','c1')">
+        <div class="sec-badge b1">I</div>
+        <div class="sec-info">
+          <div class="sec-title">Unidad I — Información digital y almacenamiento virtual</div>
+          <div class="sec-sub">Archivos, carpetas, extensiones, la nube, Google Drive</div>
+        </div>
+        <div class="chev open" id="c1">▾</div>
+      </div>
+      <div class="sec-body open" id="b1">
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 1 · Unidad I</div>
+          <div class="q-text">Cuando guardás un archivo, ¿sabés diferenciar su <em>nombre</em>, su <em>extensión</em> y la <em>carpeta</em> donde se almacena?</div>
+          <div class="q-opts" id="q1">
+            <label class="opt" onclick="sel('q1',0,this,'sel-u1')"><input type="radio" name="q1"> Sí, los distingo claramente y sé para qué sirve cada elemento</label>
+            <label class="opt" onclick="sel('q1',1,this,'sel-u1')"><input type="radio" name="q1"> Los distingo en parte, pero no siempre entiendo la extensión</label>
+            <label class="opt" onclick="sel('q1',2,this,'sel-u1')"><input type="radio" name="q1"> Sé cómo abrir archivos pero no presto atención a esos detalles</label>
+            <label class="opt" onclick="sel('q1',3,this,'sel-u1')"><input type="radio" name="q1"> No sé diferenciarlos</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 2 · Unidad I</div>
+          <div class="q-text">¿Con qué frecuencia organizás tus archivos digitales en carpetas con un criterio definido?</div>
+          <div class="q-opts" id="q2">
+            <label class="opt" onclick="sel('q2',0,this,'sel-u1')"><input type="radio" name="q2"> Siempre: tengo un sistema de carpetas ordenado</label>
+            <label class="opt" onclick="sel('q2',1,this,'sel-u1')"><input type="radio" name="q2"> A veces: organizo cuando recuerdo, pero hay desorden</label>
+            <label class="opt" onclick="sel('q2',2,this,'sel-u1')"><input type="radio" name="q2"> Casi nunca: guardo todo en el escritorio o en Descargas</label>
+            <label class="opt" onclick="sel('q2',3,this,'sel-u1')"><input type="radio" name="q2"> Nunca lo pensé como algo importante</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 3 · Unidad I</div>
+          <div class="q-text">¿Usás Google Drive u otro servicio en la nube para guardar o compartir archivos?</div>
+          <div class="q-opts" id="q3">
+            <label class="opt" onclick="sel('q3',0,this,'sel-u1')"><input type="radio" name="q3"> Sí, lo uso regularmente y sé compartir, organizar y controlar accesos</label>
+            <label class="opt" onclick="sel('q3',1,this,'sel-u1')"><input type="radio" name="q3"> Lo uso para guardar archivos, pero no manejo bien el compartido</label>
+            <label class="opt" onclick="sel('q3',2,this,'sel-u1')"><input type="radio" name="q3"> Lo tengo instalado pero casi no lo uso</label>
+            <label class="opt" onclick="sel('q3',3,this,'sel-u1')"><input type="radio" name="q3"> No lo uso o no sé qué es</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 4 · Unidad I</div>
+          <div class="q-text">¿Podés realizar operaciones como copiar, mover, eliminar o comprimir archivos y carpetas sin dificultad?</div>
+          <div class="q-opts" id="q4">
+            <label class="opt" onclick="sel('q4',0,this,'sel-u1')"><input type="radio" name="q4"> Sí, todas sin inconveniente</label>
+            <label class="opt" onclick="sel('q4',1,this,'sel-u1')"><input type="radio" name="q4"> La mayoría sí, pero comprimir/descomprimir me resulta confuso</label>
+            <label class="opt" onclick="sel('q4',2,this,'sel-u1')"><input type="radio" name="q4"> Solo las más básicas (copiar, pegar)</label>
+            <label class="opt" onclick="sel('q4',3,this,'sel-u1')"><input type="radio" name="q4"> Tengo dificultades con varias de ellas</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 5 · Unidad I — Respuesta abierta</div>
+          <div class="q-text">¿Qué diferencia hay entre guardar un archivo en tu computadora y guardarlo en la nube? Escribí con tus propias palabras lo que sabés, aunque sea poco.</div>
+          <div class="open-q"><textarea id="qa5" placeholder="Escribí aquí tu respuesta..."></textarea></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- U2 -->
+    <div class="section">
+      <div class="sec-head" onclick="tog('b2','c2')">
+        <div class="sec-badge b2">II</div>
+        <div class="sec-info">
+          <div class="sec-title">Unidad II — Herramientas de productividad y gestión administrativa</div>
+          <div class="sec-sub">Procesadores de texto, formato, tablas, imágenes</div>
+        </div>
+        <div class="chev" id="c2">▾</div>
+      </div>
+      <div class="sec-body" id="b2">
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 1 · Unidad II</div>
+          <div class="q-text">¿Qué tan cómodo/a te sentís usando un procesador de texto para redactar documentos administrativos?</div>
+          <div class="q-opts" id="q6">
+            <label class="opt" onclick="sel('q6',0,this,'sel-u2')"><input type="radio" name="q6"> Muy cómodo/a: lo uso frecuentemente y domino sus funciones</label>
+            <label class="opt" onclick="sel('q6',1,this,'sel-u2')"><input type="radio" name="q6"> Bastante cómodo/a: redacto bien pero me cuesta dar formato correcto</label>
+            <label class="opt" onclick="sel('q6',2,this,'sel-u2')"><input type="radio" name="q6"> Poco cómodo/a: lo uso solo para escribir texto básico</label>
+            <label class="opt" onclick="sel('q6',3,this,'sel-u2')"><input type="radio" name="q6"> Sin experiencia o muy poca</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 2 · Unidad II</div>
+          <div class="q-text">¿Sabés configurar una página de documento (márgenes, orientación, encabezado, pie de página y numeración)?</div>
+          <div class="q-opts" id="q7">
+            <label class="opt" onclick="sel('q7',0,this,'sel-u2')"><input type="radio" name="q7"> Sí, todos esos elementos sin problema</label>
+            <label class="opt" onclick="sel('q7',1,this,'sel-u2')"><input type="radio" name="q7"> Algunos sí (márgenes, orientación) pero el encabezado/pie me resulta difícil</label>
+            <label class="opt" onclick="sel('q7',2,this,'sel-u2')"><input type="radio" name="q7"> Conozco que existen pero no sé configurarlos</label>
+            <label class="opt" onclick="sel('q7',3,this,'sel-u2')"><input type="radio" name="q7"> No los conozco</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 3 · Unidad II</div>
+          <div class="q-text">Al insertar una tabla en un documento, ¿podés combinar celdas, cambiar bordes o aplicar formato al contenido?</div>
+          <div class="q-opts" id="q8">
+            <label class="opt" onclick="sel('q8',0,this,'sel-u2')"><input type="radio" name="q8"> Sí, domino todas esas opciones</label>
+            <label class="opt" onclick="sel('q8',1,this,'sel-u2')"><input type="radio" name="q8"> Puedo crear tablas básicas pero el formato avanzado me cuesta</label>
+            <label class="opt" onclick="sel('q8',2,this,'sel-u2')"><input type="radio" name="q8"> Solo sé insertar la tabla; lo demás no lo manejo</label>
+            <label class="opt" onclick="sel('q8',3,this,'sel-u2')"><input type="radio" name="q8"> No sé cómo insertar tablas</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 4 · Unidad II</div>
+          <div class="q-text">¿Con qué frecuencia usás IA (ChatGPT, Gemini u otra) para ayudarte a redactar o corregir documentos?</div>
+          <div class="q-opts" id="q9">
+            <label class="opt" onclick="sel('q9',0,this,'sel-u2')"><input type="radio" name="q9"> Regularmente: la uso como asistente de redacción</label>
+            <label class="opt" onclick="sel('q9',1,this,'sel-u2')"><input type="radio" name="q9"> A veces: la probé pero no la uso de forma sistemática</label>
+            <label class="opt" onclick="sel('q9',2,this,'sel-u2')"><input type="radio" name="q9"> Pocas veces: la exploré pero no sé cómo sacarle partido</label>
+            <label class="opt" onclick="sel('q9',3,this,'sel-u2')"><input type="radio" name="q9"> Nunca la usé</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 5 · Unidad II — Respuesta abierta</div>
+          <div class="q-text">Pensá en un documento que hayas tenido que redactar. ¿Qué dificultades tuviste? ¿Qué te gustaría aprender a hacer mejor?</div>
+          <div class="open-q"><textarea id="qa10" placeholder="Escribí aquí tu respuesta..."></textarea></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- U3 -->
+    <div class="section">
+      <div class="sec-head" onclick="tog('b3','c3')">
+        <div class="sec-badge b3">III</div>
+        <div class="sec-info">
+          <div class="sec-title">Unidad III — Presentaciones electrónicas y herramientas de gestión</div>
+          <div class="sec-sub">Diapositivas, animaciones, formularios, notas digitales</div>
+        </div>
+        <div class="chev" id="c3">▾</div>
+      </div>
+      <div class="sec-body" id="b3">
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 1 · Unidad III</div>
+          <div class="q-text">¿Cuánta experiencia tenés diseñando presentaciones (PowerPoint, Canva, Google Slides u otro)?</div>
+          <div class="q-opts" id="q11">
+            <label class="opt" onclick="sel('q11',0,this,'sel-u3')"><input type="radio" name="q11"> Mucha: hice varias presentaciones y conozco bien las herramientas</label>
+            <label class="opt" onclick="sel('q11',1,this,'sel-u3')"><input type="radio" name="q11"> Alguna: las hice pero sin cuidar demasiado el diseño o la estructura</label>
+            <label class="opt" onclick="sel('q11',2,this,'sel-u3')"><input type="radio" name="q11"> Poca: las hice muy pocas veces y me costó</label>
+            <label class="opt" onclick="sel('q11',3,this,'sel-u3')"><input type="radio" name="q11"> Ninguna: nunca diseñé una presentación</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 2 · Unidad III</div>
+          <div class="q-text">¿Conocés la diferencia entre una presentación saturada de texto y una eficaz visualmente? ¿Podés aplicarlo?</div>
+          <div class="q-opts" id="q12">
+            <label class="opt" onclick="sel('q12',0,this,'sel-u3')"><input type="radio" name="q12"> Sí: sé usar imágenes, síntesis y jerarquía visual, y lo aplico</label>
+            <label class="opt" onclick="sel('q12',1,this,'sel-u3')"><input type="radio" name="q12"> Lo entiendo en teoría, pero termino llenando las diapositivas de texto</label>
+            <label class="opt" onclick="sel('q12',2,this,'sel-u3')"><input type="radio" name="q12"> No lo había pensado de esa manera</label>
+            <label class="opt" onclick="sel('q12',3,this,'sel-u3')"><input type="radio" name="q12"> No tengo criterio sobre esto todavía</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 3 · Unidad III</div>
+          <div class="q-text">¿Usaste alguna vez un formulario digital (Google Forms u otro) para recolectar información?</div>
+          <div class="q-opts" id="q13">
+            <label class="opt" onclick="sel('q13',0,this,'sel-u3')"><input type="radio" name="q13"> Sí, lo diseñé y también analicé las respuestas obtenidas</label>
+            <label class="opt" onclick="sel('q13',1,this,'sel-u3')"><input type="radio" name="q13"> Solo respondí formularios, pero nunca los creé</label>
+            <label class="opt" onclick="sel('q13',2,this,'sel-u3')"><input type="radio" name="q13"> Lo vi alguna vez pero no lo usé</label>
+            <label class="opt" onclick="sel('q13',3,this,'sel-u3')"><input type="radio" name="q13"> No lo conozco</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 4 · Unidad III</div>
+          <div class="q-text">¿Usás alguna herramienta digital para tomar notas y organizar información (Notion, OneNote, Keep, etc.)?</div>
+          <div class="q-opts" id="q14">
+            <label class="opt" onclick="sel('q14',0,this,'sel-u3')"><input type="radio" name="q14"> Sí, tengo una herramienta que uso regularmente</label>
+            <label class="opt" onclick="sel('q14',1,this,'sel-u3')"><input type="radio" name="q14"> Lo probé pero prefiero papel o no lo mantengo</label>
+            <label class="opt" onclick="sel('q14',2,this,'sel-u3')"><input type="radio" name="q14"> Usé el bloc de notas del celular, nada más</label>
+            <label class="opt" onclick="sel('q14',3,this,'sel-u3')"><input type="radio" name="q14"> No uso ninguna herramienta digital para notas</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 5 · Unidad III — Respuesta abierta</div>
+          <div class="q-text">Describí una situación en la que una buena presentación o formulario podría ser útil en tu futura tarea administrativa.</div>
+          <div class="open-q"><textarea id="qa15" placeholder="Escribí aquí tu respuesta..."></textarea></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- U4 -->
+    <div class="section">
+      <div class="sec-head" onclick="tog('b4','c4')">
+        <div class="sec-badge b4">IV</div>
+        <div class="sec-info">
+          <div class="sec-title">Unidad IV — Inteligencia artificial generativa</div>
+          <div class="sec-sub">IA generativa, prompting, uso ético y responsable</div>
+        </div>
+        <div class="chev" id="c4">▾</div>
+      </div>
+      <div class="sec-body" id="b4">
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 1 · Unidad IV</div>
+          <div class="q-text">¿Cómo describirías tu nivel de uso de herramientas de IA generativa (ChatGPT, Gemini, Copilot, Claude u otras)?</div>
+          <div class="q-opts" id="q16">
+            <label class="opt" onclick="sel('q16',0,this,'sel-u4')"><input type="radio" name="q16"> Usuario/a activo/a: las uso varias veces por semana con distintos propósitos</label>
+            <label class="opt" onclick="sel('q16',1,this,'sel-u4')"><input type="radio" name="q16"> Usuario/a ocasional: las uso cuando surge algo puntual</label>
+            <label class="opt" onclick="sel('q16',2,this,'sel-u4')"><input type="radio" name="q16"> Las probé pocas veces sin saber bien cómo sacarles partido</label>
+            <label class="opt" onclick="sel('q16',3,this,'sel-u4')"><input type="radio" name="q16"> No las usé o apenas las conozco por nombre</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 2 · Unidad IV</div>
+          <div class="q-text">¿Sabés qué es un <em>prompt</em> y cómo redactarlo para obtener resultados útiles de una IA?</div>
+          <div class="q-opts" id="q17">
+            <label class="opt" onclick="sel('q17',0,this,'sel-u4')"><input type="radio" name="q17"> Sí: sé que hay que dar contexto, especificar formato y rol, y lo aplico</label>
+            <label class="opt" onclick="sel('q17',1,this,'sel-u4')"><input type="radio" name="q17"> Escuché el término pero no sé construir un buen prompt</label>
+            <label class="opt" onclick="sel('q17',2,this,'sel-u4')"><input type="radio" name="q17"> Le pregunto a la IA como si le hablara a una persona, sin técnica</label>
+            <label class="opt" onclick="sel('q17',3,this,'sel-u4')"><input type="radio" name="q17"> No sé qué es un prompt</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 3 · Unidad IV</div>
+          <div class="q-text">¿Verificás la información que te da una IA antes de usarla, o la aceptás directamente?</div>
+          <div class="q-opts" id="q18">
+            <label class="opt" onclick="sel('q18',0,this,'sel-u4')"><input type="radio" name="q18"> Siempre verifico: consulto otras fuentes y evalúo críticamente la respuesta</label>
+            <label class="opt" onclick="sel('q18',1,this,'sel-u4')"><input type="radio" name="q18"> A veces: verifico cuando el tema me parece importante o dudoso</label>
+            <label class="opt" onclick="sel('q18',2,this,'sel-u4')"><input type="radio" name="q18"> Casi nunca: la uso directamente si la respuesta parece razonable</label>
+            <label class="opt" onclick="sel('q18',3,this,'sel-u4')"><input type="radio" name="q18"> No lo pensé; la acepto tal como viene</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 4 · Unidad IV</div>
+          <div class="q-text">¿Conocés qué son las <em>alucinaciones</em> en IA o los <em>sesgos</em> que pueden tener estos sistemas?</div>
+          <div class="q-opts" id="q19">
+            <label class="opt" onclick="sel('q19',0,this,'sel-u4')"><input type="radio" name="q19"> Sí: sé qué son, los identifiqué en alguna respuesta y sé cómo prevenirlos</label>
+            <label class="opt" onclick="sel('q19',1,this,'sel-u4')"><input type="radio" name="q19"> Escuché los términos pero no tengo claro qué implican</label>
+            <label class="opt" onclick="sel('q19',2,this,'sel-u4')"><input type="radio" name="q19"> No los conocía pero me parece importante entenderlos</label>
+            <label class="opt" onclick="sel('q19',3,this,'sel-u4')"><input type="radio" name="q19"> No los conozco</label>
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-num">Pregunta 5 · Unidad IV — Escala de autopercepción</div>
+          <div class="q-text">En una escala del 1 al 5, ¿qué tan preparado/a te sentís para usar IA de forma ética y responsable en tu futura tarea administrativa?</div>
+          <div class="scale-wrap">
+            <div class="scale-btns" id="scaleIA">
+              <button class="sbtn" onclick="setScale(1)">1</button>
+              <button class="sbtn" onclick="setScale(2)">2</button>
+              <button class="sbtn" onclick="setScale(3)">3</button>
+              <button class="sbtn" onclick="setScale(4)">4</button>
+              <button class="sbtn" onclick="setScale(5)">5</button>
+            </div>
+            <div class="scale-labels"><span>Nada preparado/a</span><span>Muy preparado/a</span></div>
+          </div>
+          <div style="margin-top:.875rem">
+            <div class="open-q"><textarea id="qa20" placeholder="Opcional: comentá algo sobre tu relación con la IA..."></textarea></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="hint">Completá todas las preguntas de opción múltiple para habilitar el botón. Las respuestas abiertas son opcionales pero enriquecen el diagnóstico.</div>
+
+    <div class="actions">
+      <button class="btn-primary" id="btnGen" onclick="generarInforme()" disabled>Generar mi informe de diagnóstico</button>
+      <button class="btn-secondary" onclick="if(confirm('¿Reiniciar todas las respuestas?'))location.reload()">Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="result" id="resArea">
+    <div class="res-header">
+      <div class="res-title">Tu informe de diagnóstico está listo</div>
+      <div class="res-sub">Copiá el texto y pegalo en la tarea de entrega del Aula Virtual</div>
+    </div>
+
+    <div class="score-grid" id="scoreGrid"></div>
+
+    <div class="bar-section">
+      <div class="bar-title">Perfil de saberes previos por unidad</div>
+      <div id="barArea"></div>
+    </div>
+
+    <div class="report-wrap">
+      <div class="report-title">Texto para entregar al/la docente</div>
+      <div class="report-box" id="reportBox"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="copiar()">Copiar informe</button>
+      <button class="btn-secondary" onclick="volver()">Volver y revisar</button>
+    </div>
+    <div style="margin-top:.75rem;font-size:12px;color:#9ca3af">Pegá el informe en el campo de respuesta de la tarea en Classroom.</div>
+  </div>
+
+</div>
+
+<script>
+const LIMIT=90*60;
+let elapsed=0,tInt=null,scaleVal=0;
+const ans={};
+
+function pad(n){return String(n).padStart(2,'0')}
+function startTimer(){
+  tInt=setInterval(()=>{
+    elapsed++;
+    const h=Math.floor(elapsed/3600),m=Math.floor((elapsed%3600)/60),s=elapsed%60;
+    const d=document.getElementById('tdisp');
+    d.textContent=pad(h)+':'+pad(m)+':'+pad(s);
+    const pct=Math.min(100,Math.round(elapsed/LIMIT*100));
+    const pf=document.getElementById('pfill');
+    pf.style.width=pct+'%';
+    if(elapsed>LIMIT*.83){d.classList.add('warn');pf.classList.add('warn');}
+  },1000);
+}
+
+function tog(bid,cid){
+  const b=document.getElementById(bid);
+  const c=document.getElementById(cid);
+  const isOpen=b.classList.contains('open');
+  b.classList.toggle('open',!isOpen);
+  c.classList.toggle('open',!isOpen);
+}
+
+function sel(qid,val,el,cls){
+  ans[qid]=val;
+  document.getElementById(qid).querySelectorAll('.opt').forEach(o=>{
+    o.classList.remove('sel-u1','sel-u2','sel-u3','sel-u4');
+  });
+  el.classList.add(cls);
+  updateDots();checkBtn();
+}
+
+function setScale(v){
+  scaleVal=v;ans['scale']=v;
+  document.querySelectorAll('.sbtn').forEach((b,i)=>b.classList.toggle('active',i<v));
+  checkBtn();
+}
+
+function updateDots(){
+  [['q1','q2','q3','q4'],['q6','q7','q8','q9'],['q11','q12','q13','q14'],['q16','q17','q18','q19']].forEach((qs,i)=>{
+    document.getElementById('dot'+(i+1)).classList.toggle('done',qs.every(q=>ans[q]!==undefined));
+  });
+}
+
+function checkBtn(){
+  const req=['q1','q2','q3','q4','q6','q7','q8','q9','q11','q12','q13','q14','q16','q17','q18','q19','scale'];
+  document.getElementById('btnGen').disabled=!req.every(k=>ans[k]!==undefined);
+}
+
+function scoreUnit(qs){return Math.round(qs.reduce((a,q)=>a+(ans[q]!==undefined?3-ans[q]:0),0)/qs.length*100/3)}
+function lv(pct){
+  if(pct>=70)return{l:'Alto',cls:'p-alto',bar:'#059669'};
+  if(pct>=40)return{l:'En desarrollo',cls:'p-medio',bar:'#d97706'};
+  return{l:'Inicial',cls:'p-bajo',bar:'#dc2626'};
+}
+
+const UN=['I — Información digital','II — Productividad administrativa','III — Presentaciones y gestión','IV — IA generativa'];
+const UQ=[['q1','q2','q3','q4'],['q6','q7','q8','q9'],['q11','q12','q13','q14'],['q16','q17','q18','q19']];
+const CONS=[
+  ['Sólido manejo de archivos y organización digital. Avanzaremos a buenas prácticas profesionales y Drive colaborativo avanzado.','Conocimiento parcial de la organización de archivos. Reforzaremos extensiones, estructura de carpetas y Drive.','Escaso manejo de la organización digital. Iniciaremos desde los conceptos básicos con actividades de anclaje.'],
+  ['Buen dominio del procesador de texto. Potenciaremos estilos, IA para redacción y documentos avanzados.','Conocimiento funcional con brechas en formato y configuración de página. Requiere práctica guiada.','Manejo básico del procesador. Se necesita acompañamiento intensivo desde el diseño del documento.'],
+  ['Experiencia en presentaciones y herramientas de gestión digital. Profundizaremos en criterios de diseño eficaz.','Uso inicial de presentaciones. Trabajaremos jerarquía visual y formularios como herramienta administrativa.','Sin experiencia en presentaciones digitales. Comenzaremos con ejemplos del campo administrativo.'],
+  ['Usuario/a avanzado/a de IA. Focalizaremos en prompting profesional, validación crítica y ética aplicada.','Usuario/a ocasional de IA. Sistematizaremos el uso con técnicas de prompting y criterio de validación.','Contacto mínimo con IA. Comenzaremos desde los fundamentos con experiencias motivadoras y contextualizadas.']
+];
+
+function generarInforme(){
+  clearInterval(tInt);
+  const sc=UQ.map(qs=>scoreUnit(qs));
+  const h=Math.floor(elapsed/3600),m=Math.floor((elapsed%3600)/60),s=elapsed%60;
+  const tStr=pad(h)+':'+pad(m)+':'+pad(s);
+  const now=new Date();
+  const dStr=now.toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+
+  document.getElementById('scoreGrid').innerHTML=sc.map((p,i)=>{
+    const v=lv(p);
+    return`<div class="scard"><div class="scard-label">Unidad ${i+1}</div><div class="scard-u">${UN[i]}</div><div class="scard-pct">${p}%</div><span class="pill ${v.cls}">${v.l}</span></div>`;
+  }).join('');
+
+  document.getElementById('barArea').innerHTML=sc.map((p,i)=>{
+    const v=lv(p);
+    return`<div class="brow"><span class="brow-label">Unidad ${UN[i]}</span><div class="btrack"><div class="bfill" style="width:${p}%;background:${v.bar}"></div></div><span class="bpct">${p}%</span></div>`;
+  }).join('');
+
+  const opens=[
+    document.getElementById('qa5').value.trim()||'(sin respuesta)',
+    document.getElementById('qa10').value.trim()||'(sin respuesta)',
+    document.getElementById('qa15').value.trim()||'(sin respuesta)',
+    document.getElementById('qa20').value.trim()||'(sin respuesta)'
+  ];
+  const oLabels=['Diferencia entre almacenamiento local y nube','Dificultades y expectativas con documentos de texto','Uso de presentaciones/formularios en contexto administrativo','Relación personal con la IA (opcional)'];
+
+  let txt='============================================================\n';
+  txt+='DIAGNÓSTICO INICIAL — COMPUTACIÓN 2026\n';
+  txt+='Instituto Superior San Jorge · Tecnicatura Superior en Administración\n';
+  txt+='============================================================\n';
+  txt+=`Fecha: ${dStr}   Tiempo empleado: ${tStr}\n\n`;
+  txt+='------------------------------------------------------------\n';
+  txt+='PERFIL DE SABERES PREVIOS POR UNIDAD\n';
+  txt+='------------------------------------------------------------\n';
+  sc.forEach((p,i)=>txt+=`Unidad ${UN[i]}: ${lv(p).l} (${p}%)\n`);
+  txt+=`\nAutopercepción uso ético de IA: ${scaleVal}/5\n\n`;
+  txt+='------------------------------------------------------------\n';
+  txt+='RESPUESTAS ABIERTAS\n';
+  txt+='------------------------------------------------------------\n';
+  oLabels.forEach((l,i)=>txt+=`\n[${l}]\n${opens[i]}\n`);
+  txt+='\n------------------------------------------------------------\n';
+  txt+='INTERPRETACIÓN PEDAGÓGICA\n';
+  txt+='------------------------------------------------------------\n';
+  sc.forEach((p,i)=>{
+    const idx=p>=70?0:p>=40?1:2;
+    txt+=`\nUnidad ${i+1}:\n${CONS[i][idx]}\n`;
+  });
+  txt+='\n============================================================\n';
+  txt+='Instrumento diagnóstico — Cátedra Computación 2026\n';
+  txt+='Entregar en el Aula Virtual antes de la próxima clase.\n';
+  txt+='============================================================';
+
+  document.getElementById('reportBox').textContent=txt;
+  document.getElementById('formArea').style.display='none';
+  document.getElementById('resArea').classList.add('show');
+  window.scrollTo(0,0);
+}
+
+function copiar(){
+  navigator.clipboard.writeText(document.getElementById('reportBox').textContent).then(()=>{
+    const b=event.target;b.textContent='¡Copiado!';
+    setTimeout(()=>b.textContent='Copiar informe',2500);
+  });
+}
+function volver(){
+  document.getElementById('formArea').style.display='';
+  document.getElementById('resArea').classList.remove('show');
+  startTimer();window.scrollTo(0,0);
+}
+
+startTimer();
+</script>
+</body>
+</html>

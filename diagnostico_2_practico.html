@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Práctico — Computación 2026 | ISSJ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#f0f4fa;color:#1a1a2e;font-size:15px;line-height:1.6}
+.page{max-width:820px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.header{background:#fff;border-radius:12px;border:1px solid #dde3f0;padding:1.5rem 1.75rem;margin-bottom:1.25rem;border-left:5px solid #0f766e}
+.inst-tag{font-size:11px;font-weight:700;color:#0f766e;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.4rem}
+.main-title{font-size:24px;font-weight:700;color:#1a1a2e;margin-bottom:.3rem}
+.sub-title{font-size:14px;color:#6b7280}
+.timer-wrap{background:#fff;border:1px solid #dde3f0;border-radius:10px;padding:.875rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.t-label{font-size:12px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.t-display{font-size:22px;font-weight:700;color:#1a1a2e;font-variant-numeric:tabular-nums}
+.t-display.warn{color:#c0392b}
+.ptrack{flex:1;min-width:120px;height:7px;background:#e5e9f2;border-radius:4px;overflow:hidden}
+.pfill{height:100%;background:#0f766e;border-radius:4px;transition:width 1s linear}
+.pfill.warn{background:#c0392b}
+.caso-box{background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:1.1rem 1.4rem;margin-bottom:1.25rem;font-size:14px;line-height:1.65;color:#134e4a}
+.caso-tag{font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem}
+.tabs{display:flex;gap:0;background:#fff;border:1px solid #dde3f0;border-radius:12px 12px 0 0;overflow:hidden;overflow-x:auto}
+.tab{padding:.75rem 1.1rem;font-size:13px;font-weight:500;cursor:pointer;color:#6b7280;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s;border-right:1px solid #f0f2f8;background:#fff}
+.tab:last-child{border-right:none}
+.tab:hover{color:#1a1a2e;background:#f8faff}
+.tab.active{color:#0f766e;border-bottom-color:#0f766e;background:#fff}
+.tab-body{background:#fff;border:1px solid #dde3f0;border-top:none;border-radius:0 0 12px 12px;padding:1.5rem;margin-bottom:1.25rem}
+.panel{display:none}.panel.active{display:block}
+.panel-intro{background:#f8faff;border-radius:8px;border-left:3px solid #94a3b8;padding:.875rem 1rem;font-size:13.5px;color:#475569;line-height:1.6;margin-bottom:1.25rem}
+.consigna{border:1px solid #e5e9f2;border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1.1rem;background:#fafbff}
+.c-num{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.n-u1{color:#1e40af}.n-u2{color:#065f46}.n-u3{color:#92400e}.n-u4{color:#9d174d}
+.c-text{font-size:14px;line-height:1.6;color:#1f2937;margin-bottom:.6rem}
+.c-ref{font-size:12px;color:#9ca3af;border-left:2px solid #e5e9f2;padding-left:.6rem;margin-bottom:.875rem;line-height:1.5}
+.field-label{font-size:12px;font-weight:600;color:#6b7280;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+textarea{width:100%;padding:.75rem;font-size:13.5px;font-family:inherit;border:1.5px solid #e5e9f2;border-radius:8px;background:#fff;color:#1f2937;resize:vertical;line-height:1.55;transition:border-color .15s}
+textarea:focus{outline:none;border-color:#0f766e;background:#fff}
+.rubr{margin-top:.875rem;padding-top:.875rem;border-top:1px dashed #e5e9f2}
+.rubr-label{font-size:12px;font-weight:600;color:#6b7280;margin-bottom:.45rem}
+.rubr-opts{display:flex;gap:7px;flex-wrap:wrap}
+.ro{padding:.375rem .875rem;font-size:12.5px;border:1.5px solid #e5e9f2;border-radius:999px;cursor:pointer;background:#fff;color:#374151;transition:all .15s;font-family:inherit}
+.ro:hover{border-color:#94a3b8;background:#f8faff}
+.ro.r3{border-color:#059669;background:#d1fae5;color:#065f46;font-weight:600}
+.ro.r2{border-color:#d97706;background:#fef3c7;color:#92400e;font-weight:600}
+.ro.r1{border-color:#dc2626;background:#fee2e2;color:#991b1b;font-weight:600}
+.nav-row{display:flex;gap:.875rem;margin-top:1.25rem;flex-wrap:wrap}
+.btn-p{padding:.65rem 1.4rem;background:#0f766e;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.btn-p:hover{opacity:.87}
+.btn-p:disabled{opacity:.4;cursor:default}
+.btn-s{padding:.65rem 1.4rem;background:#fff;color:#374151;border:1.5px solid #d1d5db;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-s:hover{background:#f9fafb}
+.result{display:none}.result.show{display:block}
+.res-header{background:#fff;border-radius:12px;border:1px solid #dde3f0;padding:1.5rem 1.75rem;margin-bottom:1.25rem;border-left:5px solid #059669}
+.res-title{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:.25rem}
+.res-sub{font-size:14px;color:#6b7280}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.875rem;margin-bottom:1.25rem}
+.scard{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.1rem 1.25rem}
+.sc-lbl{font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
+.sc-name{font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:.4rem}
+.sc-pct{font-size:26px;font-weight:700;color:#1a1a2e;margin-bottom:.3rem}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px}
+.p-alto{background:#d1fae5;color:#065f46}
+.p-medio{background:#fef3c7;color:#92400e}
+.p-bajo{background:#fee2e2;color:#991b1b}
+.bar-card{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.bar-card h3{font-size:14px;font-weight:600;margin-bottom:1rem;color:#1a1a2e}
+.brow{display:flex;align-items:center;gap:.875rem;margin-bottom:.75rem}
+.brow:last-child{margin-bottom:0}
+.blbl{font-size:13px;color:#6b7280;min-width:185px}
+.btrack{flex:1;height:8px;background:#e5e9f2;border-radius:4px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;transition:width .7s ease}
+.bpct{font-size:12px;font-weight:600;color:#6b7280;min-width:36px;text-align:right}
+.report-card{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.report-card h3{font-size:14px;font-weight:600;margin-bottom:.75rem;color:#1a1a2e}
+.rbox{background:#f8faff;border:1px solid #e5e9f2;border-radius:8px;padding:1.1rem;font-size:12.5px;font-family:'Courier New',monospace;white-space:pre-wrap;line-height:1.7;max-height:380px;overflow-y:auto;color:#374151}
+@media(max-width:600px){
+  .main-title{font-size:20px}.tab{padding:.6rem .75rem;font-size:12px}
+  .blbl{min-width:120px;font-size:12px}.score-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="inst-tag">Instituto Superior San Jorge · TSA · Computación 2026</div>
+    <div class="main-title">Diagnóstico práctico de saberes previos</div>
+    <div class="sub-title">Unidades I a IV · Tiempo estimado: 90 minutos · Sin calificación numérica</div>
+  </div>
+
+  <div class="timer-wrap">
+    <div>
+      <div class="t-label">Tiempo transcurrido</div>
+      <div class="t-display" id="tdisp">00:00:00</div>
+    </div>
+    <div class="ptrack"><div class="pfill" id="pfill" style="width:0%"></div></div>
+    <div style="text-align:right">
+      <div class="t-label">Límite</div>
+      <div style="font-size:14px;font-weight:600;color:#374151">90 min</div>
+    </div>
+  </div>
+
+  <div class="caso-box">
+    <div class="caso-tag">Contexto del caso — Secretaría administrativa del ISSJ</div>
+    <p>Ingresás como nueva asistente administrativa en el <strong>Instituto Superior San Jorge</strong>. Tu jefa, la Secretaria General, te asigna cuatro tareas urgentes que deben quedar resueltas antes del cierre del día. Cada tarea corresponde a una unidad de la materia. Resolvé cada una describiendo con detalle lo que harías, qué herramienta usarías y cómo. <strong>No hay respuestas incorrectas:</strong> escribí lo que realmente sabés hacer hoy.</p>
+  </div>
+
+  <div id="formArea">
+    <div class="tabs">
+      <div class="tab active" onclick="goTab(0)">📁 U I — Archivos</div>
+      <div class="tab" onclick="goTab(1)">📄 U II — Documento</div>
+      <div class="tab" onclick="goTab(2)">📊 U III — Presentación</div>
+      <div class="tab" onclick="goTab(3)">🤖 U IV — IA</div>
+    </div>
+
+    <div class="tab-body">
+
+      <!-- PANEL 0 -->
+      <div class="panel active" id="p0">
+        <div class="panel-intro">Tu jefa encontró los archivos del cuatrimestre pasado mezclados en una sola carpeta con nombres como <em>doc1.docx, final, copia nueva, sin título 3</em>. Necesita que los organices y los subas a Google Drive para que el equipo pueda acceder.</div>
+
+        <div class="consigna">
+          <div class="c-num n-u1">Tarea 1.1 — Organización de archivos</div>
+          <div class="c-text">Describí paso a paso cómo organizarías esa carpeta caótica. ¿Qué criterio de nombrado usarías para los archivos? ¿Qué estructura de subcarpetas crearías? ¿Qué extensiones reconocés y qué tipo de archivo representa cada una?</div>
+          <div class="c-ref">Referencia: archivos (nombre, extensión, ubicación), estructuras de carpetas, pautas de almacenamiento eficiente.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r1a" rows="5" placeholder="Ej: Primero abriría la carpeta desde el explorador de archivos y... Nombraría cada archivo con... Las extensiones que reconocería son..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación — ¿cómo resultó tu respuesta?</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb1a',3,this)">Lo expliqué con detalle y seguridad</button>
+              <button class="ro" onclick="setR('rb1a',2,this)">Expliqué algo pero me faltaron conceptos</button>
+              <button class="ro" onclick="setR('rb1a',1,this)">Tuve dificultades para responder</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="consigna">
+          <div class="c-num n-u1">Tarea 1.2 — Subida a Google Drive</div>
+          <div class="c-text">Una vez ordenada la carpeta, ¿cómo la subirías a Google Drive? Describí el proceso. ¿Cómo configurarías los permisos para que solo el equipo de secretaría pueda verla? ¿Qué ventaja tiene la nube respecto al almacenamiento local?</div>
+          <div class="c-ref">Referencia: almacenamiento virtual, Google Drive, control de acceso, trabajo colaborativo.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r1b" rows="5" placeholder="Ej: Para subir la carpeta a Drive, abriría... Para los permisos, haría clic en... La ventaja de la nube es que..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb1b',3,this)">Lo expliqué con detalle y seguridad</button>
+              <button class="ro" onclick="setR('rb1b',2,this)">Expliqué algo pero me faltaron pasos</button>
+              <button class="ro" onclick="setR('rb1b',1,this)">No supe cómo responder</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-p" onclick="goTab(1)">Siguiente tarea →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 1 -->
+      <div class="panel" id="p1">
+        <div class="panel-intro">La secretaria te pide que prepares una <strong>nota oficial</strong> dirigida a los docentes de primer año, informando el inicio del ciclo lectivo 2026 y los requisitos de presentación de planificaciones. Debe tener membrete, encabezado, número de página y una tabla con fechas clave.</div>
+
+        <div class="consigna">
+          <div class="c-num n-u2">Tarea 2.1 — Configuración del documento</div>
+          <div class="c-text">¿Cómo configurarías el documento para que tenga aspecto profesional? Describí: márgenes, orientación, encabezado con logo, pie con número de página, tipo y tamaño de fuente para el cuerpo y el título. ¿Aplicarías estilos? ¿Por qué?</div>
+          <div class="c-ref">Referencia: configuración de página, encabezado y pie, numeración, formatos de fuente y párrafo, estilos.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r2a" rows="5" placeholder="Ej: Abriría Word/Docs y en Diseño de página configuraría los márgenes en... Para el encabezado haría..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb2a',3,this)">Describí el proceso completo con seguridad</button>
+              <button class="ro" onclick="setR('rb2a',2,this)">Sé algunas configuraciones pero no todas</button>
+              <button class="ro" onclick="setR('rb2a',1,this)">No sé cómo configurar esos elementos</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="consigna">
+          <div class="c-num n-u2">Tarea 2.2 — Tabla de fechas clave</div>
+          <div class="c-text">La nota debe incluir una tabla con 3 columnas (Actividad / Fecha / Responsable) y 5 filas de datos. ¿Cómo la crearías? ¿Podrías combinar celdas en el encabezado? ¿Cómo aplicarías un fondo de color a la fila de títulos?</div>
+          <div class="c-ref">Referencia: tablas en procesador de texto, creación, combinación de celdas, bordes y sombreado.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r2b" rows="5" placeholder="Ej: Para insertar la tabla iría al menú... La crearía con... Para combinar celdas seleccionaría..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb2b',3,this)">Sé hacer tablas con formato avanzado</button>
+              <button class="ro" onclick="setR('rb2b',2,this)">Sé crear tablas básicas, el formato me cuesta</button>
+              <button class="ro" onclick="setR('rb2b',1,this)">No sé insertar o formatear tablas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-s" onclick="goTab(0)">← Anterior</button>
+          <button class="btn-p" onclick="goTab(2)">Siguiente tarea →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 2 -->
+      <div class="panel" id="p2">
+        <div class="panel-intro">El director debe presentar el balance del ciclo 2025 ante el Consejo Directivo. Te pide una <strong>presentación de máximo 6 diapositivas</strong> y un formulario para que los asistentes evalúen la reunión al finalizar.</div>
+
+        <div class="consigna">
+          <div class="c-num n-u3">Tarea 3.1 — Diseño de la presentación</div>
+          <div class="c-text">Describí cómo diseñarías esas 6 diapositivas: ¿qué incluirías en cada una? ¿Qué criterios de diseño seguirías para que sea eficaz y profesional? ¿Usarías animaciones o transiciones? ¿Por qué sí o por qué no?</div>
+          <div class="c-ref">Referencia: pautas para presentaciones eficaces, jerarquía visual, legibilidad, coherencia, transiciones y animaciones.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r3a" rows="5" placeholder="Ej: Diapositiva 1: portada con título y logo. Diapositiva 2: ... Evitaría poner mucho texto porque... En cuanto a animaciones..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb3a',3,this)">Tengo criterio claro de diseño de presentaciones</button>
+              <button class="ro" onclick="setR('rb3a',2,this)">Puedo hacerla pero sin criterio definido</button>
+              <button class="ro" onclick="setR('rb3a',1,this)">No sé cómo encarar el diseño</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="consigna">
+          <div class="c-num n-u3">Tarea 3.2 — Formulario de evaluación de la reunión</div>
+          <div class="c-text">Diseñá (describiendo preguntas y tipos de campo) un formulario digital para evaluar la reunión. Incluí al menos: una pregunta de valoración numérica, una de opción múltiple y una de texto libre. ¿Qué herramienta usarías? ¿Cómo compartirías el formulario y cómo verías los resultados?</div>
+          <div class="c-ref">Referencia: formularios digitales, tipos de preguntas, configuración, recolección y visualización de respuestas.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r3b" rows="5" placeholder="Ej: Usaría Google Forms. Las preguntas serían: 1) ¿Cómo valorás la reunión? (escala 1-5)... Para compartirlo..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb3b',3,this)">Sé crear y compartir formularios con tipos variados</button>
+              <button class="ro" onclick="setR('rb3b',2,this)">Usé formularios pero no los diseñé yo</button>
+              <button class="ro" onclick="setR('rb3b',1,this)">No conozco las herramientas de formularios</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-s" onclick="goTab(1)">← Anterior</button>
+          <button class="btn-p" onclick="goTab(3)">Siguiente tarea →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 3 -->
+      <div class="panel" id="p3">
+        <div class="panel-intro">La secretaria quiere probar la IA para agilizar el trabajo. Te pide que le demuestres usando como ejemplo la redacción de una circular y el manejo de un error crítico que encontró en una respuesta generada.</div>
+
+        <div class="consigna">
+          <div class="c-num n-u4">Tarea 4.1 — Herramienta, prompt y validación</div>
+          <div class="c-text">¿Qué herramienta de IA usarías? Escribí el prompt exacto que le darías para que redacte una circular dirigida a los docentes informando que las planificaciones deben entregarse antes del 25 de abril en formato PDF. Luego explicá cómo evaluarías si la respuesta es adecuada para usar.</div>
+          <div class="c-ref">Referencia: qué es un prompt y cómo construirlo (claridad, contexto, rol, formato), principales herramientas de IA, validación crítica.</div>
+          <div class="field-label">Herramienta que usaría y por qué:</div>
+          <textarea id="r4a" rows="2" placeholder="Ej: Usaría ChatGPT porque..."></textarea>
+          <div class="field-label" style="margin-top:.75rem">Mi prompt sería (escribilo completo):</div>
+          <textarea id="r4b" rows="4" placeholder='Ej: "Actuá como secretaria de un instituto educativo. Redactá una circular formal dirigida a los docentes de primer año informando que..."'></textarea>
+          <div class="field-label" style="margin-top:.75rem">¿Cómo evaluaría si el resultado es adecuado?</div>
+          <textarea id="r4c" rows="3" placeholder="Ej: Verificaría que el tono sea formal, que los datos sean correctos, que no haya errores..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb4a',3,this)">Uso IA con criterio y sé construir buenos prompts</button>
+              <button class="ro" onclick="setR('rb4a',2,this)">Uso IA pero sin técnica específica de prompting</button>
+              <button class="ro" onclick="setR('rb4a',1,this)">No uso IA o apenas la conozco</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="consigna">
+          <div class="c-num n-u4">Tarea 4.2 — Uso ético y crítico</div>
+          <div class="c-text">La IA generó un texto con un dato incorrecto (mencionó una ley que no existe). ¿Cómo se llama este tipo de error en IA? ¿Qué harías antes de enviar la circular? Además, ¿qué información <em>no</em> le darías nunca a una IA en el contexto institucional y por qué?</div>
+          <div class="c-ref">Referencia: alucinaciones, sesgos, privacidad y confidencialidad de datos, ética en el uso profesional.</div>
+          <div class="field-label">Tu respuesta:</div>
+          <textarea id="r4d" rows="5" placeholder="Ej: Ese error se llama 'alucinación'. Ante esta situación, yo... En cuanto a datos que no compartiría con una IA, nunca le daría..."></textarea>
+          <div class="rubr">
+            <div class="rubr-label">Autoevaluación</div>
+            <div class="rubr-opts">
+              <button class="ro" onclick="setR('rb4b',3,this)">Conozco los riesgos y sé cómo actuar</button>
+              <button class="ro" onclick="setR('rb4b',2,this)">Algo sé pero no lo tengo claro del todo</button>
+              <button class="ro" onclick="setR('rb4b',1,this)">No conocía estos riesgos</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-s" onclick="goTab(2)">← Anterior</button>
+          <button class="btn-p" id="btnGen" onclick="generarInforme()" disabled>Generar mi informe de diagnóstico</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="result" id="resArea">
+    <div class="res-header">
+      <div class="res-title">Tu informe de diagnóstico práctico está listo</div>
+      <div class="res-sub">Copiá el texto y pegalo en la tarea de entrega del Aula Virtual</div>
+    </div>
+    <div class="score-grid" id="scGrid"></div>
+    <div class="bar-card">
+      <h3>Perfil de desempeño por dimensión práctica</h3>
+      <div id="barArea"></div>
+    </div>
+    <div class="report-card">
+      <h3>Texto para entregar al/la docente</h3>
+      <div class="rbox" id="rbox"></div>
+    </div>
+    <div style="display:flex;gap:.875rem;flex-wrap:wrap">
+      <button class="btn-p" onclick="copiar()">Copiar informe</button>
+      <button class="btn-s" onclick="volver()">Volver y revisar</button>
+    </div>
+    <div style="margin-top:.75rem;font-size:12px;color:#9ca3af">Pegá el informe en el campo de respuesta de la tarea en Classroom.</div>
+  </div>
+
+</div>
+
+<script>
+const LIMIT=90*60;
+let elapsed=0,tInt=null;
+const rb={};
+
+function pad(n){return String(n).padStart(2,'0')}
+function startTimer(){
+  tInt=setInterval(()=>{
+    elapsed++;
+    const h=Math.floor(elapsed/3600),m=Math.floor((elapsed%3600)/60),s=elapsed%60;
+    const d=document.getElementById('tdisp');
+    d.textContent=pad(h)+':'+pad(m)+':'+pad(s);
+    const pct=Math.min(100,Math.round(elapsed/LIMIT*100));
+    const pf=document.getElementById('pfill');
+    pf.style.width=pct+'%';
+    if(elapsed>LIMIT*.83){d.classList.add('warn');pf.classList.add('warn');}
+  },1000);
+}
+
+function goTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  window.scrollTo(0,0);
+}
+
+function setR(key,val,el){
+  rb[key]=val;
+  el.parentElement.querySelectorAll('.ro').forEach(r=>r.classList.remove('r1','r2','r3'));
+  el.classList.add('r'+val);
+  checkBtn();
+}
+
+function checkBtn(){
+  const req=['rb1a','rb1b','rb2a','rb2b','rb3a','rb3b','rb4a','rb4b'];
+  const texts=['r1a','r1b','r2a','r2b','r3a','r3b','r4a','r4d'];
+  const allRb=req.every(k=>rb[k]!==undefined);
+  const anyTxt=texts.some(id=>{const t=document.getElementById(id);return t&&t.value.trim().length>5;});
+  document.getElementById('btnGen').disabled=!(allRb&&anyTxt);
+}
+
+function getAvg(keys){return keys.reduce((a,k)=>a+(rb[k]||0),0)/keys.length}
+function lv(avg){
+  const p=Math.round(avg/3*100);
+  if(p>=70)return{l:'Sólido',cls:'p-alto',bar:'#059669',p};
+  if(p>=40)return{l:'En desarrollo',cls:'p-medio',bar:'#d97706',p};
+  return{l:'Inicial',cls:'p-bajo',bar:'#dc2626',p};
+}
+
+const DN=['U I — Archivos y Drive','U II — Documento Word/Docs','U III — Presentación y Formulario','U IV — IA generativa'];
+const DK=[['rb1a','rb1b'],['rb2a','rb2b'],['rb3a','rb3b'],['rb4a','rb4b']];
+const CONS=[
+  ['Excelente base digital. Avanzaremos a buenas prácticas de nomenclatura profesional y Drive colaborativo avanzado.','Manejás operaciones básicas. Trabajaremos criterios de nombrado sistemático y Drive con control de acceso.','Punto de partida para construir desde cero buenos hábitos digitales. Empezaremos con estructura de archivos.'],
+  ['Dominio sólido de procesador de texto. El desafío será la producción institucional con formato consistente y estilos.','Podés redactar documentos pero el formato avanzado (tablas, encabezado, estilos) es la zona a desarrollar.','La producción de documentos administrativos es el eje central de la unidad y el punto donde más vas a crecer.'],
+  ['Buen criterio visual. La unidad te permitirá formalizar lo que ya sabés y sumar formularios como herramienta de gestión.','Realizaste presentaciones pero sin criterio sistemático de diseño. Trabajaremos jerarquía visual y síntesis.','Las presentaciones y formularios son herramientas fundamentales del rol administrativo. Arrancaremos desde la interfaz.'],
+  ['Usuario/a activo/a de IA. El foco estará en el prompting profesional, validación crítica y ética aplicada al contexto administrativo.','Ya exploraste IA. La unidad te dará estructura para usarla con técnica y criterio profesional.','La IA generativa es el contenido más nuevo del programa. Empezamos desde los conceptos clave con práctica inmediata.']
+];
+
+function generarInforme(){
+  clearInterval(tInt);
+  const avgs=DK.map(k=>getAvg(k));
+  const lvs=avgs.map(a=>lv(a));
+  const h=Math.floor(elapsed/3600),m=Math.floor((elapsed%3600)/60),s=elapsed%60;
+  const tStr=pad(h)+':'+pad(m)+':'+pad(s);
+  const dStr=new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+
+  document.getElementById('scGrid').innerHTML=avgs.map((a,i)=>`
+    <div class="scard">
+      <div class="sc-lbl">Unidad ${i+1}</div>
+      <div class="sc-name">${DN[i]}</div>
+      <div class="sc-pct">${lvs[i].p}%</div>
+      <span class="pill ${lvs[i].cls}">${lvs[i].l}</span>
+    </div>`).join('');
+
+  document.getElementById('barArea').innerHTML=avgs.map((a,i)=>`
+    <div class="brow">
+      <span class="blbl">${DN[i]}</span>
+      <div class="btrack"><div class="bfill" style="width:${lvs[i].p}%;background:${lvs[i].bar}"></div></div>
+      <span class="bpct">${lvs[i].p}%</span>
+    </div>`).join('');
+
+  const g=id=>document.getElementById(id)?document.getElementById(id).value.trim()||'(sin respuesta)':'(sin respuesta)';
+
+  let txt='============================================================\n';
+  txt+='DIAGNÓSTICO PRÁCTICO — COMPUTACIÓN 2026\n';
+  txt+='Instituto Superior San Jorge · Tecnicatura Superior en Administración\n';
+  txt+='============================================================\n';
+  txt+=`Fecha: ${dStr}   Tiempo empleado: ${tStr}\n\n`;
+  txt+='------------------------------------------------------------\n';
+  txt+='PERFIL DE DESEMPEÑO PREVIO (autoevaluación sobre tareas)\n';
+  txt+='------------------------------------------------------------\n';
+  avgs.forEach((a,i)=>txt+=`${DN[i]}: ${lvs[i].l} (${lvs[i].p}%)\n`);
+  txt+='\n------------------------------------------------------------\n';
+  txt+='RESPUESTAS A LAS TAREAS DEL CASO PRÁCTICO\n';
+  txt+='------------------------------------------------------------\n';
+  txt+=`\n[TAREA 1.1 — Organización de archivos]\n${g('r1a')}\n`;
+  txt+=`\n[TAREA 1.2 — Subida a Google Drive]\n${g('r1b')}\n`;
+  txt+=`\n[TAREA 2.1 — Configuración del documento]\n${g('r2a')}\n`;
+  txt+=`\n[TAREA 2.2 — Tabla de fechas clave]\n${g('r2b')}\n`;
+  txt+=`\n[TAREA 3.1 — Diseño de la presentación]\n${g('r3a')}\n`;
+  txt+=`\n[TAREA 3.2 — Formulario de evaluación]\n${g('r3b')}\n`;
+  txt+=`\n[TAREA 4.1 — Herramienta elegida]\n${g('r4a')}\n`;
+  txt+=`\n[TAREA 4.1 — Prompt redactado]\n${g('r4b')}\n`;
+  txt+=`\n[TAREA 4.1 — Criterio de validación]\n${g('r4c')}\n`;
+  txt+=`\n[TAREA 4.2 — Uso ético y crítico]\n${g('r4d')}\n`;
+  txt+='\n------------------------------------------------------------\n';
+  txt+='INTERPRETACIÓN PEDAGÓGICA DIFERENCIADA\n';
+  txt+='------------------------------------------------------------\n';
+  avgs.forEach((a,i)=>{
+    const idx=lvs[i].p>=70?0:lvs[i].p>=40?1:2;
+    txt+=`\n${DN[i]}:\n${CONS[i][idx]}\n`;
+  });
+  txt+='\n============================================================\n';
+  txt+='Instrumento diagnóstico — Cátedra Computación 2026\n';
+  txt+='Entregar en el Aula Virtual antes de la próxima clase.\n';
+  txt+='============================================================';
+
+  document.getElementById('rbox').textContent=txt;
+  document.getElementById('formArea').style.display='none';
+  document.getElementById('resArea').classList.add('show');
+  window.scrollTo(0,0);
+}
+
+function copiar(){
+  navigator.clipboard.writeText(document.getElementById('rbox').textContent).then(()=>{
+    const b=event.target;b.textContent='¡Copiado!';
+    setTimeout(()=>b.textContent='Copiar informe',2500);
+  });
+}
+function volver(){
+  document.getElementById('formArea').style.display='';
+  document.getElementById('resArea').classList.remove('show');
+  startTimer();window.scrollTo(0,0);
+}
+
+startTimer();
+</script>
+</body>
+</html>
